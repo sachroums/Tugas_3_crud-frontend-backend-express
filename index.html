@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAFTAR MAHASISWA</title>
+</head>
+<body>
+
+<h2>Tambah Data</h2>
+<input type="text" id="nama" placeholder="Masukkan nama">
+<button onclick="tambahData()">Tambah</button>
+
+<hr>
+
+<h2>Daftar Nama</h2>
+<div id="data"></div>
+
+<script>
+const url = "http://localhost:3000/mahasiswa";
+
+// READ
+async function getData() {
+  try {
+    const response = await fetch(url);
+    const result = await response.json();
+
+    const container = document.getElementById("data");
+    container.innerHTML = "";
+
+    result.forEach(item => {
+      container.innerHTML += `
+        <p>
+          ${item.nama}
+          <a href="#" onclick="editData(${item.id}, '${item.nama}')">edit</a>
+          <a href="#" onclick="hapusData(${item.id})">delete</a>
+        </p>
+      `;
+    });
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// CREATE
+async function tambahData() {
+  const nama = document.getElementById("nama").value;
+
+  await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nama })
+  });
+
+  document.getElementById("nama").value = "";
+  getData();
+}
+
+// DELETE
+async function hapusData(id) {
+  await fetch(`${url}/${id}`, {
+    method: "DELETE"
+  });
+  getData();
+}
+
+// UPDATE
+async function editData(id, namaLama) {
+  const namaBaru = prompt("Edit nama:", namaLama);
+
+  if (namaBaru) {
+    await fetch(`${url}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nama: namaBaru })
+    });
+    getData();
+  }
+}
+
+getData();
+</script>
+
+</body>
+</html>
